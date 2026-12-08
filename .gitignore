@@ -1,0 +1,12 @@
+transcripts.tar.gz
+dossier.json
+system_prompt.md
+out/
+out2/
+kit/
+kit.tar.gz
+kit.json
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc

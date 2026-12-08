@@ -1,0 +1,12 @@
+PASS title screen shows roster — THE KAMPUNG CUP FINAL | KAMPUNG CUP | Underdogs of the Muddy Pitch |  | Dusk. Floodlight
+PASS title shows stat bars
+PASS match started, scoreboard live — score=MUD 0 — 0 GLD clock=00:21
+PASS Tab switch does not break the game — clock 00:21 -> 00:54
+PASS clock advances during play — clock 00:54 -> 02:02
+PASS idle assist: canvas changes hands-off (players move) — bytes 307707 vs 308707
+PASS after one input + 5s hands-off, play continues
+PASS match reaches an ending (full time or penalties) — outcome=fulltime score=MUD 1 — 2 GLD
+PASS 0 console errors
+PASS 0 external requests (localhost only)
+
+BROWSER TESTS: 10 pass, 0 fail

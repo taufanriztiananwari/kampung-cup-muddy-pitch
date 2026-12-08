@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAMPUNG CUP — Underdogs of the Muddy Pitch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0d1526; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #f5f5f0;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; overflow: hidden;
+  }
+  #wrap { position: relative; width: 1280px; height: 720px; max-width: 100vw; max-height: 100vh; }
+  #game { display: block; width: 100%; height: 100%; background: #2f8f3a; }
+  /* ---- HUD ---- */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: none; flex-direction: column; align-items: center;
+    pointer-events: none; padding-top: 6px;
+  }
+  #scoreboard {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(16,20,24,0.82); border: 2px solid #f5c542;
+    border-radius: 10px; padding: 6px 22px;
+  }
+  #score { font-size: 40px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+  #clock { font-size: 30px; font-weight: 800; color: #f5c542; }
+  #half { font-size: 15px; font-weight: 700; color: #9fd6a8; letter-spacing: 2px; }
+  #stamina {
+    margin-top: 6px; width: 220px; height: 10px;
+    background: rgba(16,20,24,0.7); border: 1px solid #f5f5f0; border-radius: 5px;
+  }
+  #stamina-fill { height: 100%; width: 100%; background: #f5c542; border-radius: 4px; }
+  #feed {
+    position: absolute; left: 12px; bottom: 12px;
+    font-size: 15px; font-weight: 600; line-height: 1.5;
+    text-shadow: 1px 1px 2px #000; white-space: pre-line;
+    background: rgba(16,20,24,0.55); padding: 6px 10px; border-radius: 8px;
+    max-width: 480px;
+  }
+  #mute-btn {
+    position: absolute; top: 10px; right: 12px; z-index: 5;
+    background: rgba(16,20,24,0.82); color: #f5f5f0;
+    border: 1px solid #f5c542; border-radius: 8px;
+    font-size: 14px; font-weight: 700; padding: 6px 12px; cursor: pointer;
+  }
+  /* ---- Banner ---- */
+  #banner {
+    position: absolute; top: 34%; left: 0; right: 0; text-align: center;
+    display: none; pointer-events: none; z-index: 4;
+    text-shadow: 3px 3px 0 #101418, 0 0 24px rgba(245,197,66,0.6);
+  }
+  .banner-title { font-size: 92px; font-weight: 900; color: #f5c542; letter-spacing: 4px; }
+  .banner-sub { font-size: 26px; font-weight: 700; color: #fff; margin-top: 4px; }
+  /* ---- Overlay panels ---- */
+  #overlay {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(10,14,24,0.55); z-index: 6; overflow-y: auto;
+  }
+  .panel {
+    background: rgba(16,20,24,0.94); border: 2px solid #f5c542; border-radius: 14px;
+    padding: 22px 28px; max-width: 860px; width: 92%;
+    text-align: center; max-height: 96%; overflow-y: auto;
+  }
+  .small-panel { max-width: 560px; }
+  .kicker { color: #f5c542; font-weight: 800; letter-spacing: 4px; font-size: 14px; }
+  h1 { font-size: 64px; font-weight: 900; letter-spacing: 3px; color: #ff7a1a; line-height: 1; margin: 6px 0; }
+  h2 { font-size: 40px; font-weight: 900; letter-spacing: 2px; margin: 6px 0; }
+  h2.win { color: #f5c542; }
+  .subtitle { font-size: 20px; font-weight: 700; color: #9fd6a8; margin-bottom: 10px; }
+  .story { font-size: 15px; line-height: 1.5; color: #d8d8d0; margin-bottom: 14px; }
+  .teams { display: flex; gap: 12px; align-items: stretch; margin-bottom: 14px; }
+  .team-card { flex: 1; text-align: left; border-radius: 10px; padding: 10px 12px; }
+  .team-card.home { background: rgba(255,122,26,0.16); border: 1px solid #ff7a1a; }
+  .team-card.away { background: rgba(30,42,90,0.55); border: 1px solid #f5c542; }
+  .team-name { font-weight: 800; font-size: 17px; margin-bottom: 2px; }
+  .team-blurb { font-size: 12px; color: #c8c8c0; margin-bottom: 8px; line-height: 1.4; }
+  .squad-row { font-size: 14px; padding: 1px 0; }
+  .squad-row .num {
+    display: inline-block; width: 22px; text-align: center;
+    background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: 800; margin-right: 4px;
+  }
+  .squad-row .role { color: #9fd6a8; font-size: 12px; }
+  .vs { align-self: center; font-size: 26px; font-weight: 900; color: #f5c542; }
+  /* ---- Title roster: six chibi cards with stat bars ---- */
+  .roster-title { font-size: 14px; font-weight: 800; letter-spacing: 2px; color: #f5c542; margin: 2px 0 8px; }
+  .roster { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
+  .roster-card {
+    flex: 1; min-width: 0; background: rgba(255,122,26,0.10);
+    border: 1px solid rgba(255,122,26,0.55); border-radius: 10px; padding: 6px 4px 8px;
+  }
+  .roster-card:last-child { background: rgba(245,197,66,0.10); border-color: rgba(245,197,66,0.55); }
+  .portrait { width: 72px; height: 96px; image-rendering: auto; }
+  .roster-name { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .roster-nick { font-size: 11px; color: #f5c542; font-style: italic; min-height: 14px; }
+  .roster-role { font-size: 11px; color: #9fd6a8; font-weight: 700; margin-bottom: 4px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 700; color: #c8c8c0; padding: 1px 4px; letter-spacing: 0.5px; }
+  .segs { display: inline-flex; gap: 2px; }
+  .seg { display: inline-block; width: 9px; height: 6px; background: rgba(255,255,255,0.18); border-radius: 2px; }
+  .seg.on { background: #f5c542; }
+  .opponents { font-size: 13px; font-weight: 700; color: #d8d8d0; margin-bottom: 4px; }
+  .stat-note { font-size: 11px; color: #999; margin-bottom: 6px; line-height: 1.4; }
+  .difficulty { margin: 6px 0 14px; font-size: 15px; font-weight: 700; }
+  .diff-btn {
+    margin: 0 4px; padding: 7px 16px; font-size: 14px; font-weight: 800;
+    background: #222a33; color: #f5f5f0; border: 2px solid #555;
+    border-radius: 8px; cursor: pointer;
+  }
+  .diff-btn.selected { border-color: #f5c542; background: #f5c542; color: #101418; }
+  .big-btn {
+    display: block; margin: 10px auto; padding: 14px 44px;
+    font-size: 22px; font-weight: 900; letter-spacing: 2px;
+    background: #ff7a1a; color: #fff; border: none; border-radius: 10px; cursor: pointer;
+  }
+  .big-btn:hover { background: #ff8c3a; }
+  .mid-btn {
+    display: block; margin: 8px auto; padding: 10px 30px;
+    font-size: 16px; font-weight: 700;
+    background: #222a33; color: #f5f5f0; border: 2px solid #888;
+    border-radius: 8px; cursor: pointer;
+  }
+  .link-btn {
+    background: none; border: none; color: #9fd6a8; font-size: 14px;
+    text-decoration: underline; cursor: pointer; margin-top: 6px;
+  }
+  .howto { text-align: left; font-size: 14px; line-height: 1.7; margin-top: 12px;
+    background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 8px; }
+  .credit { font-size: 12px; color: #999; margin-top: 12px; }
+  .score-line { font-size: 20px; font-weight: 800; margin: 8px 0; }
+  .score-line.big { font-size: 34px; color: #f5c542; }
+  .trophy { font-size: 26px; font-weight: 900; color: #f5c542; margin: 6px 0; letter-spacing: 2px; }
+  .stats { font-size: 16px; line-height: 1.8; margin: 10px 0; }
+  .pen-score { font-size: 20px; color: #9fd6a8; }
+  .penalty-hud { text-align: center; margin-top: 18px; }
+  .pen-title { font-size: 30px; font-weight: 900; color: #f5c542; letter-spacing: 3px; }
+  .pen-score { font-size: 34px; font-weight: 900; margin: 4px 0; }
+  .pen-dots { font-size: 22px; margin: 4px 0; }
+  .kick-dot.scored { color: #3fae4a; }
+  .kick-dot.missed { color: #e84a5f; }
+  .pen-turn { font-size: 17px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="hud">
+    <div id="scoreboard">
+      <span id="score">MUD 0 — 0 GLD</span>
+      <span id="clock">00:00</span>
+      <span id="half">1ST HALF</span>
+    </div>
+    <div id="stamina"><div id="stamina-fill"></div></div>
+  </div>
+  <div id="feed"></div>
+  <button id="mute-btn">Sound</button>
+  <div id="banner"></div>
+  <div id="overlay"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
