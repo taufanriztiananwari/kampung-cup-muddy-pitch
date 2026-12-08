@@ -1,6 +1,6 @@
 # KAMPUNG CUP — Underdogs of the Muddy Pitch
 
-[![make.fun bounty](https://make.fun/bounty/best-soccer-game-20261207-1600)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![KAMPUNG CUP on make.fun](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 
 A complete 5v5 arcade soccer game, built for the make.fun bounty
 **[Make the best soccer game](https://make.fun/bounty/best-soccer-game-20261207-1600)**.
